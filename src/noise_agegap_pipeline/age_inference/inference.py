@@ -147,6 +147,10 @@ def run(paths, cfg, fields, invoke_api=False):
                 for key in ["seed", "top_p"]:
                     if settings.get(key) is not None:
                         request[key] = settings[key]
+                if settings.get("enable_thinking") is not None:
+                    request["extra_body"] = {
+                        "enable_thinking": bool(settings["enable_thinking"])
+                    }
                 try:
                     response = client.chat.completions.create(**request)
                     record = {

@@ -70,12 +70,17 @@
     "adjustment": "Expanded"
   },
   "inference": {
-    "model": "DeepSeek-V3-0324",
-    "temperature": 0.1,
+    "model": "qwen3.8-flash",
+    "model_display_name": "Qwen3.8-Flash-Next",
+    "temperature": 0,
+    "enable_thinking": false,
+    "response_format": "json_schema",
+    "strict_schema": true,
+    "deployment": "local (NVIDIA DGX Spark)",
     "max_tokens": 2048,
     "seed": null,
     "top_p": null,
-    "age_version": "saved-estimates-unspecified",
+    "age_version": "qwen3.8-flash-temp0",
     "api_key_env": "LLM_API_KEY",
     "base_url_env": "LLM_BASE_URL"
   },
