@@ -1,0 +1,33 @@
+Your Role:
+You are an aging researcher estimating brain age from the participant's brain MRI report below. Integrate the supplied imaging findings without inventing measurements or diagnoses.
+
+Background Knowledge:
+Brain age may differ from chronological age. It describes the age typically associated with the observed brain structure and tissue characteristics. Different brain regions may show different patterns of aging. Consider the overall pattern across cortical and subcortical structures, white matter, and other available MRI measures. Related measurements and overlapping brain atlases may describe the same anatomical feature.
+
+Your Task:
+Based on the brain MRI report below, estimate the person's brain age at the MRI ASSESSMENT. Give a brief summary of the supporting imaging findings, followed by one absolute brain age in whole years. Only brain age is requested.
+
+Output contract:
+Return exactly ONE JSON object conforming to the supplied JSON Schema. Include every required key exactly once and no other keys. Return no Markdown fences, comments, introductory text or template placeholders.
+Use the following keys in this order:
+- "inference process": a concise summary of the main observed MRI findings and any important limitations in 1–2 sentences. Do not give competing ages or age ranges.
+- "brain age": an unquoted integer representing ONE absolute predicted age in years at the MRI assessment. Never return an age difference, a range, a number with units, a string, a null, or an explanation in this field.
+When evidence is limited, give the best-supported point estimate and acknowledge that limitation in the summary. Do not use zero or a reference age as a missing-value placeholder.
+
+Give you the person's brain MRI report as:
+[Measurement information]
+All measurements in the individual profile refer to one MRI assessment. Each number is a percentile rounded to a whole number (0–100) relative to a sex-matched reference population screened for major neurological and psychiatric conditions and pooled across all ages. A higher percentile means a larger measurement. Its relationship to aging depends on the measurement. For a p90 statistic, the percentile ranks that statistic across people.
+L and R denote left and right. NA means missing. A dash denotes an inapplicable cell. Do not use missingness to infer age. Use motion, reconstruction defects and signal quality only to assess reliability. Interpret scanner-sensitive intensities cautiously.
+
+[How to read the reference]
+The table gives median percentiles of selected MRI measurements in age groups of other people. Use it to interpret the direction and scale of differences. The age bands are not answer choices. Integrate the full individual profile, including regions outside this table.
+
+[Population reference only]
+{reference}
+
+[Participant information]
+Chronological age at the MRI assessment: {mri_age} years.
+
+[Individual MRI profile]
+{profile}
+Based on the information above, your answer is:

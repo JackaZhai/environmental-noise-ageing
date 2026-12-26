@@ -43,20 +43,28 @@ def run(paths, cfg, fields):
     source = paths["output_dir"] / "data_preparation/analysis_dataset.csv"
     df = read_table(source if source.exists() else paths["analysis_input"])
     unique_eid(df)
+    from ..brain.calibration import attach
+
+    df = attach(df, paths)
     out = paths["output_dir"] / "agegap_phenotyping"
     outputs = []
     if cfg["input_agegap_state"] == "predicted":
         p = paths["output_dir"] / "age_inference/ages.csv"
         ages = read_table(p if p.exists() else paths["predicted_ages"])
         unique_eid(ages)
-        bio_cols = [s + "_biological_age" for s in cfg["systems"]]
-        df = df.drop(columns=[c for c in gap_columns(cfg) + bio_cols if c in df])
+        if not paths.get("brain_estimates"):
+            raise ValueError(
+                "Predicted mode requires separate MRI ages and study folds"
+            )
+        clinical = [s for s in cfg["systems"] if s != "nervous"]
+        bio_cols = [s + "_biological_age" for s in clinical]
+        df = df.drop(columns=[c for c in bio_cols if c in df])
         df = df.merge(
             ages[["eid"] + bio_cols], on="eid", how="left", validate="one_to_one"
         )
         if "brain_imaging_sample" in df:
             df.loc[df.brain_imaging_sample != 1, "nervous_biological_age"] = np.nan
-        df, models = residualize(df, cfg["systems"])
+        df, models = residualize(df, clinical)  # clinical linear sensitivity path only
         p = out / "residualization_models.csv"
         csv(models, p)
         outputs.append(p)
@@ -66,25 +74,40 @@ def run(paths, cfg, fields):
     summary = []
     for system in cfg["systems"]:
         gap = system + "_age_gap"
-        block = df[[gap, "chronological_age"]].dropna()
+        brain = system == "nervous"
+        ref = "age_at_mri" if brain else "chronological_age"
+        # Older synthetic cohorts only supply residuals for the imaging domain.
+        if brain and ref not in df:
+            if "mri_age" in df:
+                df[ref] = df["mri_age"]
+            elif "21003-2.0" in df:
+                df[ref] = df["21003-2.0"]
+            else:
+                df[ref] = np.nan
+        block = df[[gap, ref]].dropna(subset=[gap])
+        paired = block.dropna(subset=[ref])
         row = {
             "system": system,
             "n": len(block),
             "gap_mean": block[gap].mean(),
             "gap_sd": block[gap].std(),
             "residual_age_r": (
-                pearsonr(block[gap], block.chronological_age).statistic
-                if len(block) > 2 and block[gap].std() > 0
+                pearsonr(paired[gap], paired[ref]).statistic
+                if len(paired) > 2 and paired[gap].std() > 0 and paired[ref].std() > 0
                 else np.nan
             ),
-            "agegap_source": cfg["input_agegap_state"],
+            "agegap_source": (
+                "MRI OOF"
+                if brain and paths.get("brain_estimates")
+                else cfg["input_agegap_state"]
+            ),
         }
         bio = system + "_biological_age"
-        if bio in df:
-            b = df[[bio, "chronological_age"]].dropna()
+        if bio in df and len(df[[bio, ref]].dropna()) > 1:
+            b = df[[bio, ref]].dropna()
             row.update(
-                reconstruction_r=pearsonr(b[bio], b.chronological_age).statistic,
-                reconstruction_mae=(b[bio] - b.chronological_age).abs().mean(),
+                reconstruction_r=pearsonr(b[bio], b[ref]).statistic,
+                reconstruction_mae=(b[bio] - b[ref]).abs().mean(),
             )
         summary.append(row)
     for name, frame in [

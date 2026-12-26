@@ -60,7 +60,7 @@ def run(paths, cfg, fields):
                 systems,
                 num,
                 cat,
-                spec["stratum_min_n"],
+                spec["stratum_min_n"] if group=="noise_group" else spec["min_n"],
             )
         )
     stratified = pd.concat(strata, ignore_index=True)

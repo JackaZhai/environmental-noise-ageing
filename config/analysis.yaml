@@ -20,7 +20,6 @@
       ],
       "categorical": [
         "sex_code",
-        "ethnicity_group",
         "education_degree",
         "smoking_status",
         "alcohol_frequency"
@@ -36,7 +35,6 @@
       ],
       "categorical": [
         "sex_code",
-        "ethnicity_group",
         "education_degree",
         "smoking_status",
         "alcohol_frequency"
@@ -48,7 +46,7 @@
   "network_bootstrap": 5000,
   "seed": 20260905,
   "jobs": 1,
-  "network_display_delta": 0.015,
+  "network_display_delta": 0.0,
   "partial_correlation_threshold": 0.1,
   "clinical": {
     "baseline_column": "53-0.0",
@@ -61,13 +59,26 @@
     "min_events": 10,
     "ties": "efron",
     "ph_backend": "r_survival",
-    "ph_transform": "rank"
+    "ph_transform": "rank",
+    "imaging_column": "53-2.0",
+    "incident_censor": {
+      "England": "2023-03-31",
+      "Wales": "2022-05-31",
+      "Scotland": "2022-08-31",
+      "Unknown": "2022-05-31"
+    },
+    "mortality_censor": {
+      "England": "2024-08-31",
+      "Wales": "2024-08-31",
+      "Scotland": "2024-11-30",
+      "Unknown": "2024-08-31"
+    }
   },
   "proteomics": {
     "missing_threshold": 0.3,
-    "min_n": 500,
-    "stratum_min_n": 100,
-    "adjustment": "Expanded"
+    "min_n": 300,
+    "stratum_min_n": 80,
+    "adjustment": "Primary"
   },
   "inference": {
     "model": "qwen3.8-flash",
@@ -76,11 +87,11 @@
     "enable_thinking": false,
     "response_format": "json_schema",
     "strict_schema": true,
-    "deployment": "local (NVIDIA DGX Spark)",
+    "deployment": "Clinical profile track; see the separate MRI batch protocol",
     "max_tokens": 2048,
     "seed": null,
     "top_p": null,
-    "age_version": "qwen3.8-flash-temp0",
+    "age_version": "clinical-7-temp0",
     "api_key_env": "LLM_API_KEY",
     "base_url_env": "LLM_BASE_URL"
   },
@@ -89,5 +100,28 @@
     "agegap_fdr": 0.05,
     "min_genes": 3,
     "max_genes": 500
+  },
+  "brain": {
+    "template": "4B",
+    "deployment": "Alibaba Cloud Model Studio, Beijing, batch inference",
+    "model_display_name": "Qwen3.8-Flash-Next",
+    "model": "qwen3.8-flash",
+    "max_tokens": 256,
+    "retry_max_tokens": 1024,
+    "temperature": 0,
+    "enable_thinking": false
+  },
+  "exposure_spline": {
+    "knots": [
+      51.72,
+      54.11,
+      55.93,
+      66.55
+    ],
+    "reference": 55.0,
+    "limits": [
+      51.63,
+      71.3
+    ]
   }
 }

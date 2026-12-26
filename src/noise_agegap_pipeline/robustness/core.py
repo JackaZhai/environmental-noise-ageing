@@ -59,7 +59,6 @@ BASE_CONTINUOUS_COVARIATES: tuple[str, ...] = (
 POLLUTANT_COLUMNS: tuple[str, ...] = ("no2_2010", "pm25_2010")
 BASE_CATEGORICAL_COVARIATES: tuple[str, ...] = (
     "sex_code",
-    "ethnicity_group",
     "education_degree",
     "smoking_status",
     "alcohol_frequency",
@@ -72,7 +71,7 @@ MODEL_D_REQUIRED_COLUMNS: tuple[str, ...] = (
 )
 
 BASE_ADJUSTMENT_FORMULA = (
-    "chronological_age + C(sex_code) + C(ethnicity_group) + bmi + "
+    "chronological_age + C(sex_code) + bmi + "
     "C(education_degree) + townsend + C(smoking_status) + C(alcohol_frequency)"
 )
 GROUP_TERM_PREFIX = "C(noise_group, Treatment(reference='NC'))"

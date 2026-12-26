@@ -1,5 +1,15 @@
 # Package validation
 
+## Independent MRI revision, 26 December 2026
+
+All 37 local tests passed. The synthetic workflow ran nine modules and recorded 65 outputs. A separate test exercised the offline preparation, retrieval and calibration commands on 60 synthetic participants with the full 1,705-field catalog. The Figure 6c command returned two inverse estimates per phenotype.
+
+Within the controlled environment, reprocessing reproduced reference eligibility, the complete percentile matrix, the reference tables and the 42,970 original request messages. Replaying the accepted responses reproduced every saved brain age. The maximum absolute discrepancy in calibrated AgeGaps was below 1e-12 years.
+
+Numerical comparisons against study outputs covered 48 noise contrasts, 16 exposure models, 3,280 curve points, 63 between-group correlation comparisons, 42 partial correlations and the Figure 6c rankings. Absolute differences were below 1e-8. The full clinical, proteomic and enrichment analyses were outside the scope of this replay. No live inference was used.
+
+## Original package validation
+
 Validation date: 2026-10-18.
 
 ## Environment

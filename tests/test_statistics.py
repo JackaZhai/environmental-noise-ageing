@@ -15,7 +15,7 @@ def test_legacy_primary_contrasts_agree_with_modular_model(synthetic_data_dir):
     df = define_exposures(pd.read_csv(synthetic_data_dir / "participants.csv"))
     cfg = read_config(ROOT / "config/analysis.yaml")
     for model in cfg["models"].values():
-        model["categorical"].remove("ethnicity_group")
+        assert "ethnicity_group" not in model["categorical"]
     actual = fit_contrasts(df, cfg)
     df["L24h"] = df.Lden
     expected = legacy.run_models(df)

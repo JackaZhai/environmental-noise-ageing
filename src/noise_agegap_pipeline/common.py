@@ -121,6 +121,13 @@ def covariates(cfg, model):
     return spec["numeric"], spec["categorical"]
 
 
+def noise_frame(df, gaps):
+    """Keep the frozen MRI Townsend extract separate from baseline Cox field 22189."""
+    if "nervous_age_gap" in gaps and "townsend_imaging" in df:
+        return df.assign(townsend=df["townsend_imaging"])
+    return df
+
+
 def rhs(cfg, model):
     num, cat = covariates(cfg, model)
     return " + ".join(num + [f"C({c})" for c in cat])
@@ -171,6 +178,8 @@ def load_analysis(paths, cfg, fields):
         )
     data = read_table(p if p.exists() else paths["analysis_input"])
     unique_eid(data)
+    from .brain.calibration import attach
+    data = attach(data, paths)
     data = define_exposures(recode_fields(data, fields), cfg["threshold_db"])
     require(data, gap_columns(cfg))
     if "brain_imaging_sample" in data:

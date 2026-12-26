@@ -30,9 +30,9 @@ python scripts/run_pipeline.py run --paths config/paths.example.yaml --module no
 python scripts/run_pipeline.py run --paths config/paths.example.yaml --from-module data_preparation --to-module noise_agegap --smoke
 ```
 
-Downstream modules can require files produced by upstream modules. The default `input_agegap_state` is `residualized`. To start from saved biological-age predictions, set `input_agegap_state` to `predicted` in a separate analysis configuration and pass it with `--analysis`.
+Downstream modules can require files produced by upstream modules. The default `input_agegap_state` is `residualized`. For the manuscript, provide the seven existing clinical gaps and set `brain_estimates` to the separately calibrated output from [Template 4B](brain_age.md). The optional `predicted` mode applies linear age residualization to the seven clinical predictions as a sensitivity analysis and requires separate MRI predictions with study folds.
 
-## Live biological-age inference
+## Clinical inference only (Template 4A)
 
 Set `LLM_API_KEY` and `LLM_BASE_URL` securely in the local environment, and configure `profiles` and `prompt` in the private path file. The endpoint must support the configured model. Use profiles approved for transmission to that endpoint.
 

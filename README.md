@@ -2,16 +2,18 @@
 
 ## Abstract
 
-Road traffic noise is associated with diverse adverse health outcomes, yet how chronic exposure relates to biological aging across organ systems remains unclear. We applied a large language model (LLM)-based framework integrating multidimensional clinical data to derive overall and system-specific biological-age gaps (AgeGaps) in the UK Biobank (97,374 participants, including 42,970 with a brain MRI-derived nervous-system AgeGap) and in 5,338 US National Health and Nutrition Examination Survey (NHANES) participants. In the UK primary model (*n* = 95,136), cardiovascular AgeGap was higher among participants with both daytime and nighttime noise levels ≥60 dB than among those with both levels <60 dB (β = 0.171 years, 95% confidence interval [CI] 0.053–0.290, Bonferroni-adjusted *P* = 0.038). Among 89,062 participants with complete data on deprivation and air pollution, the estimated difference was 0.192 years before and 0.227 years after additional adjustment (95% CI 0.098–0.357, adjusted *P* = 0.004). In exploratory comparisons across six somatic systems, evidence for heterogeneity depended on adjustment (global *P* = 0.201 in the primary model and 0.00077 in the expanded model). Daytime and nighttime levels were nearly perfectly correlated. None of 21 associations with self-reported noise in NHANES passed false discovery rate correction. Cardiovascular AgeGap was associated with subsequent ischemic heart disease and heart failure. VTCN1 was the only protein associated with high 24-hour noise after correction in the primary models. Among UK participants with high 24-hour exposure, higher exercise, sleep and dietary scores were associated with lower cardiovascular AgeGap. These findings link jointly elevated daytime and nighttime traffic noise to a modest difference in cardiovascular AgeGap.
+Road traffic noise is associated with diverse adverse health outcomes, yet how chronic exposure relates to biological aging across organ systems remains unclear. We applied a large language model (LLM)-based framework using clinical profiles and, for brain age, MRI measurements and age at imaging to derive overall and system-specific biological-age gaps (AgeGaps) in the UK Biobank (97,373 participants with somatic AgeGaps and 42,970 with a neuroimaging-derived nervous-system AgeGap) and in 5,338 US National Health and Nutrition Examination Survey (NHANES) participants. In the UK Biobank, cardiovascular AgeGap was higher among participants with both daytime and nighttime noise levels ≥60 dB than among those with both levels <60 dB (β = 0.171 years, 95% confidence interval [CI] 0.052–0.290, Bonferroni-adjusted P = 0.039). This difference persisted after additional adjustment for neighborhood deprivation and air pollution (β = 0.224 years, 95% CI 0.095–0.353, Bonferroni-adjusted P = 0.005). A directionally consistent association between occupational very loud noise and cardiovascular AgeGap was also observed in NHANES (β = 0.388 years, P = 0.016). Noise-exposure profiles were associated with distinct patterns of incident disease, while system-specific AgeGaps were associated with corresponding incident outcomes. Proteomic analyses identified VTCN1 as a noise-associated protein, while exploratory pathway analyses suggested immune- and vascular-related molecular processes. Lifestyle–AgeGap associations were broadly concordant across the two cohorts, with higher physical activity and sleep scores linked to lower AgeGaps among noise-exposed participants. These findings indicate that road traffic noise is associated with selective rather than uniform patterns of biological aging across physiological systems, with cardiovascular AgeGap showing the most consistent relationship. A multisystem biological-age framework may provide a complementary physiological perspective for understanding the health implications of chronic environmental noise.
 
 ## Analysis workflow
+
+Start with the [independent MRI workflow](docs/brain_age.md) to prepare or replay the brain phenotype before running the shared analysis modules.
 
 The Python package, `noise_agegap_pipeline`, provides ten modules:
 
 | Module | Purpose |
 | --- | --- |
 | `data_preparation` | Cohort assembly, covariate recoding, and noise-profile definitions |
-| `age_inference` | Biological-age inference using the saved prompt and an OpenAI-compatible API |
+| `age_inference` | Clinical age inference with Template 4A. The MRI track uses the separate offline entry point below. |
 | `agegap_phenotyping` | AgeGap construction and phenotype evaluation |
 | `noise_agegap` | Noise–AgeGap association models |
 | `robustness` | Robustness and sensitivity analyses |
@@ -113,14 +115,13 @@ Live LLM inference transmits the structured health profile to the configured API
 
 See [the data-safety audit](docs/ukb_data_safety.md) for the checked contents and data-flow findings.
 
-## LLM configuration
+## Clinical and MRI age estimation
 
-Current manuscript inference uses **`Qwen3.8-Flash-Next`** (API call identifier `qwen3.8-flash` in `config/analysis.yaml`), `temperature = 0`, `enable_thinking = false`, strict JSON Schema structured outputs, and local deployment on NVIDIA DGX Spark hardware with no task-specific fine-tuning. Residential noise fields, air-pollution indicators, deprivation indices, proteomics, and post-baseline diagnoses are excluded from all inference profiles. API credentials (when invoking an OpenAI-compatible local or authorized endpoint) are read from `LLM_API_KEY` and `LLM_BASE_URL` in the local environment.
+The manuscript uses **Qwen3.8-Flash-Next**. Template 4A returns seven ages from baseline clinical profiles. The independent brain request, Template 4B, receives the age at the first MRI, a sex-specific reference table and 1,705 MRI measurement positions. Template 4C covers the seven clinical phenotypes in NHANES. The clinical profiles, cognitive test scores and residential exposures are absent from the brain prompt.
 
-- **Manuscript prompt templates (Supplementary Notes 4A, 4B, 4C):** Verbatim track-specific English prompts used for the UK Biobank baseline clinical cohort (7 integer ages), UK Biobank clinical + brain MRI cohort (8 integer ages; brain age used for formal analyses), and US NHANES external evaluation cohort (7 integer ages) are archived in [docs/prompt_templates.md](docs/prompt_templates.md).
-- **Historical configuration note:** An earlier exploratory repository release configured `DeepSeek-V3-0324` (`temperature = 0.1`) together with the legacy 8-key prompt schema in `config/prompt.txt` and fictional schema fixtures in `examples/`. That earlier configuration was superseded prior to final manuscript inference; `config/prompt.txt` and `examples/` are retained solely for backwards compatibility with the synthetic schema unit tests.
+The revised brain estimates used batch inference on Alibaba Cloud Model Studio in Beijing. This repository supports offline preparation and replay. It ships no credentials, private IDs, reference measurements, personal profiles or responses. The MRI commands never make API calls. Clinical API use still requires explicit authorization and the opt-in flag in the [usage guide](docs/usage.md).
 
-Live inference requires explicit selection of `age_inference` together with `--invoke-api`. Default runs use saved age estimates or AgeGaps according to `config/analysis.yaml`.
+See the [V1-B workflow and file definitions](docs/brain_age.md) and [prompt templates](docs/prompt_templates.md). The eight-output examples are historical parser fixtures only. For the publication analysis, supply the original seven clinical AgeGaps and the calibrated MRI results in a separate file. The generic synthetic smoke run exercises the software without reproducing the study sample.
 
 ## Contact
 

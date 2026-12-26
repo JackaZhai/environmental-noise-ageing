@@ -1,28 +1,21 @@
-Your Role: You are a well-versed scholar in the study of aging, and you are able to combine various health indicators to determine a person's overall biological age.
-Background Knowledge: Overall biological age is different from chronological age in that it reflects the true degree of aging of a person. An overall biological age greater than the chronological age means that the person is more aged, while an overall biological age less than the chronological age means that the person is younger. Unhealthy lifestyle and having a serious illness may lead to more aging, while a good health and lifestyle may contribute a more youthful body. In addition, hereditary factors, indicators in physical examinations, blood tests and medical image data can also reflect a person's overall biological age. Therefore, take account into all health information may contribute to the appropriate inferences. It is also important to note that the rate of aging is likely to be different at different level of individual organs (e.g. cardiovascular age may be different from hepatic age), so that except for the overall biological age, each organ has its own age.
-Your Task: Based on the health information of a person below, please give a prediction about the person's overall biological age. You need to first give your reasoning process and then give the overall biological age, cardiovascular age, hepatic age, pulmonary age, renal age, metabolic system age, musculoskeletal age and nervous system age. The format of your answer is JSON, please do not give any additional output, please refer to the following format to give your answer:
-
-```json
-{
- "inference process - Overall": string, // Please give your inference process of predicting the overall biological age.
- "Overall": int,
- "inference process - Cardiovascular": string, // Please give your inference process of predicting the cardiovascular age.
- "Cardiovascular": int,
- "inference process - Hepatic": string, // Please give your inference process of predicting the hepatic age.
- "Hepatic": int,
- "inference process - Pulmonary": string, // Please give your inference process of predicting the pulmonary age.
- "Pulmonary": int,
- "inference process - Renal": string, // Please give your inference process of predicting the renal age.
- "Renal": int,
- "inference process - Metabolic": string, // Please give your inference process of predicting the metabolic system age.
- "Metabolic": int,
- "inference process - Musculoskeletal": string, // Please give your inference process of predicting the musculoskeletal age.
- "Musculoskeletal": int,
- "inference process - Nervous": string, // Please give your inference process of predicting the nervous system age.
- "Nervous": int
-}
-```
-
+You are an aging researcher estimating biological and organ ages from the participant information below. Biological age may differ from chronological age, and organ ages may differ from one another. Integrate the supplied health indicators without inventing measurements or diagnoses.
+Assessment timing:
+The personal T0 date and age are stated at the beginning of the health report. All hospital history has been filtered to dates on or before T0. Treat these as historical baseline evidence.
+All predicted ages refer to the INITIAL HEALTH ASSESSMENT in the input. Diagnosis dates and diagnosis ages are context, not the target assessment date or a predicted organ age. Do not project the predictions to the present day or a later assessment.
+Output contract:
+Return exactly ONE JSON object conforming to the supplied JSON Schema. Include every required key exactly once and no other keys. Return no Markdown fences, comments, introductory text or template placeholders.
+Each age value must be an unquoted integer representing ONE absolute predicted age in years. Never return an age difference, a range, a number with units, a string, a null, or an explanation in an age field.
+Each paired inference field must contain a concise rationale of 1–2 sentences. Describe the main evidence and any limitations; do not give competing predicted ages or age ranges in the rationale. The corresponding integer field is the sole final prediction.
+When evidence is limited, give the best-supported point estimate and acknowledge that limitation in the rationale. Do not invent patient facts or use zero/chronological age as a missing-value placeholder.
+Required field pairs, with exact key names:
+- "inference process 1": rationale for "overall biological age"; "overall biological age": absolute integer age at the initial health assessment.
+- "inference process 2": rationale for "cardiovascular age"; "cardiovascular age": absolute integer age at the initial health assessment.
+- "inference process 3": rationale for "hepatic age"; "hepatic age": absolute integer age at the initial health assessment.
+- "inference process 4": rationale for "pulmonary age"; "pulmonary age": absolute integer age at the initial health assessment.
+- "inference process 5": rationale for "renal age"; "renal age": absolute integer age at the initial health assessment.
+- "inference process 6": rationale for "metabolic system age"; "metabolic system age": absolute integer age at the initial health assessment.
+- "inference process 7": rationale for "musculoskeletal age"; "musculoskeletal age": absolute integer age at the initial health assessment.
+Before returning the object, check that all 7 age fields are present as integers, all 7 rationale fields are non-empty strings, and every age uses its assigned assessment time.
 Give you the person's health information as:
 {input}
 Based on the information above, your answer is:

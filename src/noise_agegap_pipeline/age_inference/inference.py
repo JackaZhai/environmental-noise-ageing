@@ -82,6 +82,8 @@ def load_profiles(path):
 
 
 def run(paths, cfg, fields, invoke_api=False):
+    from .clinical import clinical_schema, parse_clinical
+
     records = load_profiles(paths["profiles"])
     unique_eid(pd.DataFrame({"eid": [x["eid"] for x in records]}), "profiles")
     out = paths["output_dir"] / "age_inference"
@@ -119,7 +121,9 @@ def run(paths, cfg, fields, invoke_api=False):
         with raw_path.open("a") as stream:
             for case in records:
                 validate_profile(
-                    case["profile"], fields["noise_profile_excluded_fields"]
+                    case["profile"],
+                    fields["noise_profile_excluded_fields"]
+                    + ["nervous", "brain", "mri_age", "age_at_mri"],
                 )
                 case_hash = (
                     __import__("hashlib")
@@ -134,6 +138,7 @@ def run(paths, cfg, fields, invoke_api=False):
                     model=settings["model"],
                     temperature=settings["temperature"],
                     max_tokens=settings["max_tokens"],
+                    response_format=clinical_schema(),
                     messages=[
                         {
                             "role": "user",
@@ -183,7 +188,7 @@ def run(paths, cfg, fields, invoke_api=False):
                 {
                     "eid": record["eid"],
                     "chronological_age": record["chronological_age"],
-                    **parse_response(record["response"], cfg["systems"]),
+                    **parse_clinical(record["response"]),
                 }
             )
         except (ValueError, TypeError) as exc:

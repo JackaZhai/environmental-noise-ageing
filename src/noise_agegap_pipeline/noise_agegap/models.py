@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 from patsy import build_design_matrices
-from ..common import csv, read_table, gap_columns, covariates, rhs, adjust, require
+from ..common import csv, read_table, gap_columns, covariates, rhs, adjust, require, noise_frame
 from ..data_preparation.cohorts import define_exposures
 
 
@@ -17,7 +17,7 @@ def fit_contrasts(df, cfg):
                 ("lowhigh_group", "Low", ["High"]),
             ]:
                 require(df, [col, group] + num + cat)
-                block = df.dropna(subset=[col, group] + num + cat)
+                block = noise_frame(df,[col]).dropna(subset=[col, group] + num + cat)
                 term = f'C({group}, Treatment(reference="{ref}"))'
                 present = set(block[group])
                 fit = None
@@ -150,7 +150,8 @@ def run(paths, cfg, fields):
 
     df = load_analysis(paths, cfg, fields)
     result = fit_contrasts(df, cfg)
-    summary, curves = fit_splines(df, cfg)
+    from .paper import continuous
+    summary, curves = continuous(df, cfg) if "exposure_spline" in cfg else fit_splines(df, cfg)
     outputs = []
     for name, frame in [
         ("contrasts.csv", result),

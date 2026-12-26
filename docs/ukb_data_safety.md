@@ -1,5 +1,13 @@
 # UK Biobank data-safety audit
 
+## Independent MRI revision, 26 December 2026
+
+The [offline MRI workflow](brain_age.md) reads scans and dated health records only within controlled storage. It generates a private linkage table. If explicitly requested it also writes request bodies with age at imaging, percentiles and reference summaries. These remain sensitive even when keyed by random tokens. Protect requests, responses, individual estimates and event records together with the linkage table. The MRI utility has no network transport. The optional clinical API path is described in the original audit below.
+
+The release manifest includes public field definitions, prompts, model settings, aggregate validation counts, code and synthetic tests. It excludes study files, participant records, linkage keys, generated requests and responses, runtime logs and credentials.
+
+## Original package audit
+
 Audit date: 2026-10-18. Scope: the prepared code distribution and the code paths that read, export, or transmit participant information.
 
 ## Distribution contents

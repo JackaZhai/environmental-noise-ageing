@@ -21,6 +21,9 @@ def run(paths, cfg, fields):
     )
     if "brain_imaging_sample" in age and "nervous_age_gap" in age:
         age.loc[age.brain_imaging_sample != 1, "nervous_age_gap"] = np.nan
+    from ..brain.calibration import attach
+
+    age = attach(age, paths)
     endpoints = read_table(paths["endpoints"])
     require(endpoints, ["icd10", "event_column", "system"], "endpoint inventory")
     if endpoints.icd10.duplicated().any():
@@ -42,7 +45,19 @@ def run(paths, cfg, fields):
                     }
                 )
                 continue
-            risk, qc = build_riskset(data, column, cfg)
+            is_mri = kind == "agegap" and endpoint.system == "nervous"
+            at_risk, risk_cfg, cohort_sd = data, cfg, None
+            if is_mri:
+                date_key = cfg["clinical"].get("imaging_column", "53-2.0")
+                require(data, [date_key, "age_at_mri", "nervous_age_gap"])
+                at_risk = data.loc[data.nervous_age_gap.notna()].copy()
+                cohort_sd = at_risk.nervous_age_gap.std(ddof=1)
+                at_risk["chronological_age"] = at_risk["age_at_mri"]
+                risk_cfg = {
+                    **cfg,
+                    "clinical": {**cfg["clinical"], "baseline_column": date_key},
+                }
+            risk, qc = build_riskset(at_risk, column, risk_cfg)
             qcs.append(
                 {"analysis": kind, "icd10": endpoint.icd10, "status": "ok", **qc}
             )
@@ -111,7 +126,9 @@ def run(paths, cfg, fields):
                             continue
                         for stratum in [ref] + comparisons:
                             block = risk[risk[group] == stratum]
-                            result, diagnostics = fit_cox(block, gap, cfg, model, True)
+                            result, diagnostics = fit_cox(
+                                block, gap, cfg, model, True, cohort_sd
+                            )
                             metadata = {
                                 "icd10": endpoint.icd10,
                                 "gap_column": gap,

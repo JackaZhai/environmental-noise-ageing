@@ -12,5 +12,6 @@
   "output_dir": "../results",
   "existing_results": null,
   "trait_data": "../tests/fixtures/traits.csv",
-  "trait_specs": "../tests/fixtures/trait_specs.csv"
+  "trait_specs": "../tests/fixtures/trait_specs.csv",
+  "brain_estimates": null
 }

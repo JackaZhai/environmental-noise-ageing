@@ -115,6 +115,8 @@ def main(argv=None):
     ):
         if not paths.get("predicted_ages") or not paths["predicted_ages"].is_file():
             errors.append("missing predicted_ages")
+    if paths.get("brain_estimates") and not paths["brain_estimates"].is_file():
+        errors.append("Configured brain_estimates file missing")
     if errors:
         raise FileNotFoundError("; ".join(sorted(set(errors))))
     if args.command == "check" or args.dry_run:

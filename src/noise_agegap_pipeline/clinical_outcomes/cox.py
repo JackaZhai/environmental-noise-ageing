@@ -7,7 +7,7 @@ from statsmodels.duration.hazard_regression import PHReg
 from ..common import covariates, require
 
 
-def fit_cox(block, predictor, cfg, model, standardize=False):
+def fit_cox(block, predictor, cfg, model, standardize=False, cohort_sd=None):
     num, cat = covariates(cfg, model)
     require(block, [predictor, "time_years", "event"] + num + cat)
     data = block.dropna(subset=[predictor, "time_years", "event"] + num + cat).copy()
@@ -29,7 +29,7 @@ def fit_cox(block, predictor, cfg, model, standardize=False):
     if data[predictor].nunique() < 2:
         row["status"] = "not_estimated_no_variation"
         return row, []
-    sd = data[predictor].std(ddof=1)
+    sd = data[predictor].std(ddof=1) if cohort_sd is None else cohort_sd
     if standardize:
         data[predictor] = (data[predictor] - data[predictor].mean()) / sd
     x = pd.concat(

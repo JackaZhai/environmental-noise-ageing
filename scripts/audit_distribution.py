@@ -19,7 +19,7 @@ TOP_LEVEL = {
     '.gitignore', 'README.md', 'pyproject.toml',
     'requirements.txt', 'requirements-tested.txt',
 }
-CONFIG = {'analysis.yaml', 'fields.yaml', 'paths.example.yaml', 'prompt.txt'}
+CONFIG = {'analysis.yaml', 'fields.yaml', 'paths.example.yaml', 'prompt.txt', 'brain_prompt.txt'}
 SECRET = re.compile(
     r'(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|'
     r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)'

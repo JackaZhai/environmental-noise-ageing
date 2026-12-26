@@ -7,12 +7,12 @@
     "legacy_Lden_alias": "L24h"
   },
   "agegap_covariates": {
+    "chronological_age": "21003-0.0",
     "sex_code": "31-0.0",
-    "bmi": "21001-2.0",
-    "education_code": "6138-2.0",
-    "alcohol_code": "1558-2.0",
+    "bmi": "21001-0.0",
+    "education_code": "6138-0.0",
+    "alcohol_code": "1558-0.0",
     "smoking_status_code": "20116-0.0",
-    "ethnicity_code": "21000-0.0",
     "townsend": "22189-0.0",
     "no2_2010": "24003-0.0",
     "pm25_2010": "24006-0.0"
@@ -47,5 +47,13 @@
     "L16h",
     "Levening",
     "noise_group"
+  ],
+  "baseline_education_fields": [
+    "6138-0.0",
+    "6138-0.1",
+    "6138-0.2",
+    "6138-0.3",
+    "6138-0.4",
+    "6138-0.5"
   ]
 }

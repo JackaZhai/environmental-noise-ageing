@@ -5,7 +5,7 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 CONTINUOUS_COVARIATES = ["chronological_age", "bmi", "townsend", "no2_2010", "pm25_2010"]
-CATEGORICAL_COVARIATES = ["sex_code", "ethnicity_group", "education_degree", "smoking_status", "alcohol_frequency"]
+CATEGORICAL_COVARIATES = ["sex_code", "education_degree", "smoking_status", "alcohol_frequency"]
 SYSTEMS = [(s + "_age_gap", s.title()) for s in ["overall", "cardiovascular", "hepatic", "pulmonary", "renal", "metabolic", "musculoskeletal", "nervous"]]
 
 def bh_fdr(values: pd.Series) -> pd.Series:
@@ -80,7 +80,7 @@ def build_adjustment_design(
                 design[dummy_col] = values
     return design.astype(float)
 
-def fit_ols_terms(y: np.ndarray, design: pd.DataFrame, terms: list[str]) -> dict[str, dict[str, float]] | None:
+def fit_ols_terms(y: np.ndarray, design: pd.DataFrame, terms: list[str], *, hc3=False) -> dict[str, dict[str, float]] | None:
     design_values = design.to_numpy(dtype=float)
     valid = np.isfinite(y) & np.isfinite(design_values).all(axis=1)
     if int(valid.sum()) <= 2:
@@ -119,6 +119,15 @@ def fit_ols_terms(y: np.ndarray, design: pd.DataFrame, terms: list[str]) -> dict
     if not np.isfinite(sigma2):
         return None
     covariance = xtx_inv * sigma2
+    if hc3:
+        influence = np.einsum("ij,jk->ik",x,xtx_inv)
+        leverage = np.einsum("ij,ij->i", influence, x)
+        if (leverage >= 1 - 1e-10).any():
+            return None
+        influence *= (resid / (1 - leverage))[:, None]
+        covariance = np.einsum("ij,ik->jk",influence,influence)
+        if not np.isfinite(covariance).all():
+            raise FloatingPointError("Nonfinite HC3 covariance")
     se = np.sqrt(np.clip(np.diag(covariance), 0.0, None))
     output: dict[str, dict[str, float]] = {}
     for term in terms:
@@ -164,7 +173,7 @@ def screen_exposure_to_protein(
         if protein_z is None:
             continue
         y[valid] = protein_z
-        fitted = fit_ols_terms(y, design, exposure_terms)
+        fitted = fit_ols_terms(y, design, exposure_terms, hc3=True)
         if fitted is None:
             continue
         for contrast, stats in fitted.items():
@@ -208,7 +217,7 @@ def screen_protein_to_agegap(
             design = base_design.copy()
             design["protein_z"] = np.nan
             design.loc[valid, "protein_z"] = protein_z
-            fitted = fit_ols_terms(y, design, ["protein_z"])
+            fitted = fit_ols_terms(y, design, ["protein_z"], hc3=True)
             if fitted is None or "protein_z" not in fitted:
                 continue
             rows.append(

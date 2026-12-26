@@ -1,5 +1,7 @@
 # Complete inference input/output examples
 
+These three fictional fixtures document the historical joint parser. The current study used [separate clinical and brain prompts](prompt_templates.md). For Template 4B the required keys are `inference process` and `brain age`.
+
 The examples directory contains three subdirectories, each holding input.json and output.json only. Each input includes a synthetic identifier, chronological age, demographic and lifestyle fields, and all eight physiological-domain sections. Each paired output follows the complete fixed-prompt response schema:
 
 | Domain | Numeric field | Explanation field |

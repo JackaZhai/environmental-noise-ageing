@@ -1,4 +1,11 @@
 kind,name,source_path,output_path,scope
+script,brain_age,scripts/brain_age.py,controlled directory,Offline preparation and replay for Template 4B and Figure 6c
+module,brain_reference,src/noise_agegap_pipeline/brain/reference.py,screen.json,Target selection and reference eligibility
+module,brain_percentiles,src/noise_agegap_pipeline/brain/matrix.py,reference.csv,Reference tables and optional offline request bodies
+module,brain_calibration,src/noise_agegap_pipeline/brain/calibration.py,brain_estimates.csv,Study-fold residuals and keyed linkage
+module,inverse_associations,src/noise_agegap_pipeline/brain/lifestyle.py,panel_c_top2_inverse.csv,Figure 6c selection
+module,clinical_schema,src/noise_agegap_pipeline/age_inference/clinical.py,age_inference/,Clinical prediction contract
+module,exposure_models,src/noise_agegap_pipeline/noise_agegap/paper.py,noise_agegap/,Manuscript contrasts and restricted cubic splines
 module,data_preparation,src/noise_agegap_pipeline/data_preparation/cohorts.py,data_preparation/,Pipeline implementation
 module,age_inference,src/noise_agegap_pipeline/age_inference/inference.py,age_inference/,Pipeline implementation
 module,agegap_phenotyping,src/noise_agegap_pipeline/agegap_phenotyping/phenotypes.py,agegap_phenotyping/,Pipeline implementation

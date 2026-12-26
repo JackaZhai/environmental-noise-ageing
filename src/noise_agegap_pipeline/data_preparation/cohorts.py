@@ -95,6 +95,25 @@ def recode_fields(df, fields, clinical=False):
                 df.loc[df[src].notna(), src] == reference, positive, other
             )
             df.loc[df[src].isin(fields["missing_category_codes"]), dest] = "Unknown"
+    # Raw baseline responses follow the complete-case manuscript coding.
+    education = [
+        key for key in fields.get("baseline_education_fields", []) if key in df
+    ]
+    if education:
+        responses = df[education].apply(pd.to_numeric, errors="coerce")
+        recorded = responses.isin([1, 2, 3, 4, 5, 6, -7]).any(axis=1)
+        df["education_degree"] = pd.Series(
+            np.where(responses.eq(1).any(axis=1), "Degree", "No degree"),
+            index=df.index,
+        ).where(recorded)
+    for raw, dest in (
+        ("smoking_status_code", "smoking_status"),
+        ("alcohol_code", "alcohol_frequency"),
+    ):
+        if mapping.get(raw) in df:
+            df.loc[df[mapping[raw]].isin(fields["missing_category_codes"]), dest] = (
+                np.nan
+            )
     return df
 
 
@@ -136,6 +155,10 @@ def baseline(df, grouping, cfg):
 def run(paths, cfg, fields):
     df = read_table(paths["analysis_input"])
     unique_eid(df)
+    from ..brain.calibration import attach
+    from ..common import noise_frame
+
+    df = attach(df, paths)
     df = define_exposures(recode_fields(df, fields), cfg["threshold_db"])
     if "brain_imaging_sample" in df and "nervous_age_gap" in df:
         df.loc[df.brain_imaging_sample != 1, "nervous_age_gap"] = np.nan
@@ -174,7 +197,11 @@ def run(paths, cfg, fields):
                         "cohort": "agegap",
                         "outcome": col,
                         "model": model,
-                        "n": len(df.dropna(subset=[col, "noise_group"] + num + cat)),
+                        "n": len(
+                            noise_frame(df, [col]).dropna(
+                                subset=[col, "noise_group"] + num + cat
+                            )
+                        ),
                     }
                 )
     # Clinical populations are counted independently; never intersect with AgeGap eids.

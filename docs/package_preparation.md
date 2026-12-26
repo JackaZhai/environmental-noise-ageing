@@ -1,5 +1,11 @@
 # Package preparation
 
+## Independent MRI revision, 26 December 2026
+
+The updated manuscript uses separate clinical and MRI predictions. The [MRI workflow](brain_age.md) records the inputs, two fold assignments, screening, calibration and downstream linkage. The updated model configuration and statistical modules are covered in [validation](validation.md). The provenance notes below refer to the earlier package.
+
+## Original package
+
 Prepared on 2026-10-18 from the supplied `Code_for_Peer_Review` package dated 2026-10-16.
 
 The original download was preserved. This copy uses the repository name `environmental-noise-ageing`. The README was reorganized and includes the author-supplied Abstract, with only whitespace normalized for Markdown. A usage guide and script/export inventory were added, the Git ignore rules were expanded for local files, and the SHA-256 distribution manifest was regenerated with portable forward-slash paths.

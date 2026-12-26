@@ -61,4 +61,9 @@ def evaluate_traits(data, specs, cfg):
                 "adjustment": cov,
             }
         )
-    return pd.DataFrame(rows)
+    from ..common import adjust
+    result = pd.DataFrame(rows)
+    if not result.empty:
+        result["family"] = "displayed_markers"
+        result = adjust(result, ["family"])
+    return result

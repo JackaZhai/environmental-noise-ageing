@@ -92,46 +92,53 @@ def pca(df, columns):
     return scores, variance, loadings
 
 
-def partial_edges(df, columns, cfg):
-    num, cat = covariates(cfg, "Expanded")
-    block = df.dropna(subset=columns + num + cat)
-    design = np.asarray(dmatrix(rhs(cfg, "Expanded"), block))
-    if len(block) < design.shape[1] + 4:
-        return pd.DataFrame(
+def partial_edges(df, columns, cfg, model="Expanded"):
+    from ..common import noise_frame
+    from scipy.stats import t
+
+    num, cat = covariates(cfg, model)
+    rows = []
+    for a, b in combinations(columns, 2):
+        data = noise_frame(df, [a, b]).dropna(subset=[a, b] + num + cat)
+        if len(data) < 4:
+            continue
+        design = np.asarray(dmatrix(rhs(cfg, model), data))
+        values = data[[a, b]].to_numpy()
+        coef, _, rank, _ = np.linalg.lstsq(design, values, rcond=None)
+        dof = len(data) - rank - 1
+        if dof <= 0:
+            continue
+        resid = values - np.einsum("ij,jk->ik", design, coef)
+        if not np.isfinite(resid).all():
+            raise FloatingPointError("Nonfinite pairwise residuals")
+        correlation = np.corrcoef(resid.T)[0, 1]
+        stat = correlation * np.sqrt(dof / max(1 - correlation**2, 1e-12))
+        rows.append(
+            dict(
+                model=model,
+                system_a=a,
+                system_b=b,
+                partial_r=correlation,
+                n=len(data),
+                df=dof,
+                p_value=2 * t.sf(abs(stat), dof),
+            )
+        )
+    result = adjust(
+        pd.DataFrame(
+            rows,
             columns=[
+                "model",
                 "system_a",
                 "system_b",
                 "partial_r",
+                "n",
+                "df",
                 "p_value",
-                "fdr_p",
-                "retained",
-            ]
-        )
-    values = block[columns].to_numpy()
-    with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
-        resid = values - design @ np.linalg.lstsq(design, values, rcond=None)[0]
-    if not np.isfinite(resid).all():
-        raise FloatingPointError("Nonfinite partial correlation residuals")
-    rows = []
-    rank = np.linalg.matrix_rank(design)
-    from scipy.stats import t
-
-    for i, j in combinations(range(len(columns)), 2):
-        correlation = np.corrcoef(resid[:, i], resid[:, j])[0, 1]
-        dof = len(block) - rank - 1
-        stat = correlation * np.sqrt(dof / max(1 - correlation**2, 1e-12))
-        rows.append(
-            {
-                "system_a": columns[i],
-                "system_b": columns[j],
-                "partial_r": correlation,
-                "n": len(block),
-                "df": dof,
-                "p_value": 2 * t.sf(abs(stat), dof),
-                "family": "partial_network",
-            }
-        )
-    result = adjust(pd.DataFrame(rows), ["family"])
+            ],
+        ),
+        ["model"],
+    )
     result["retained"] = (result.fdr_p < 0.05) & (
         result.partial_r.abs() >= cfg["partial_correlation_threshold"]
     )
@@ -175,7 +182,10 @@ def run(paths, cfg, fields):
     save(scores, "pca_scores")
     save(variance, "pca_variance")
     save(loadings, "pca_loadings")
-    partial = partial_edges(df, columns, cfg)
+    partial = pd.concat(
+        [partial_edges(df, columns, cfg, model) for model in cfg["models"]],
+        ignore_index=True,
+    )
     save(partial, "partial_correlations")
     stats = []
     for group, block in df.groupby("noise_group"):
@@ -193,14 +203,18 @@ def run(paths, cfg, fields):
         )
     save(pd.DataFrame(stats), "network_summary")
     degree = []
-    for col in columns:
-        links = partial[(partial.system_a == col) | (partial.system_b == col)]
-        degree.append(
-            {
-                "system": col,
-                "weighted_degree": links.loc[links.retained, "partial_r"].abs().sum(),
-                "retained_edges": links.retained.sum(),
-            }
-        )
+    for model, sub in partial.groupby("model"):
+        for col in columns:
+            links = sub[(sub.system_a == col) | (sub.system_b == col)]
+            degree.append(
+                {
+                    "model": model,
+                    "system": col,
+                    "weighted_degree": links.partial_r.abs().sum(
+                        min_count=len(columns) - 1
+                    ),
+                    "retained_edges": links.retained.sum(),
+                }
+            )
     save(pd.DataFrame(degree), "partial_weighted_degree")
     return outputs

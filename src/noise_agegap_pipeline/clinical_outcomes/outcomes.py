@@ -26,6 +26,20 @@ def build_riskset(df, event_column, cfg):
     ends = pd.DataFrame(
         {"administrative": pd.Timestamp(spec["administrative_censor"])}, index=df.index
     )
+    if "54-0.0" in df and "incident_censor" in spec:
+        center = pd.to_numeric(df["54-0.0"], errors="coerce")
+        country = pd.Series("England", index=df.index)
+        country.loc[center.isna()] = "Unknown"
+        country.loc[center.isin([11004, 11005])] = "Scotland"
+        country.loc[center.isin([11003, 11022, 11023])] = "Wales"
+        dates = spec[
+            (
+                "mortality_censor"
+                if event_column in spec["death_columns"]
+                else "incident_censor"
+            )
+        ]
+        ends["administrative"] = pd.to_datetime(country.map(dates))
     for col in spec["death_columns"]:
         if col in df:
             ends[col] = ukb_dates(df[col])
@@ -47,6 +61,10 @@ def build_riskset(df, event_column, cfg):
         "riskset_n": len(block),
         "events": int(block.event.sum()),
         "baseline_column": spec["baseline_column"],
-        "censor_date": spec["administrative_censor"],
+        "censor_date": (
+            "by country"
+            if "54-0.0" in df and "incident_censor" in spec
+            else spec["administrative_censor"]
+        ),
     }
     return block, qc
